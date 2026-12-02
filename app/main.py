@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.core.deps import SessionDep
-from app.routers import auth, hosts, monitoring
+from app.routers import auth, hosts, jobs, monitoring
 from app.services.collector import run_periodic
 
 
@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="DevCloud Monitor",
     description="API de supervision et d'administration de machines Linux",
-    version="0.5.0",
+    version="0.6.0",
     lifespan=lifespan,
 )
 
@@ -34,6 +34,7 @@ app.include_router(auth.router)
 app.include_router(hosts.router)
 app.include_router(monitoring.router)
 app.include_router(monitoring.dashboard_router)
+app.include_router(jobs.router)
 
 
 @app.get("/health", tags=["Système"])
