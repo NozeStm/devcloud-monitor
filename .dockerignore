@@ -1,0 +1,12 @@
+# Fichiers exclus de l'image Docker
+.env
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.pyc
+.vscode
+.idea
+tests
+Dockerfile
+docker-compose.yml
