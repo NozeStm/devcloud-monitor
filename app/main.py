@@ -2,15 +2,16 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.core.deps import SessionDep
-from app.routers import auth
+from app.routers import auth, hosts
 
 app = FastAPI(
     title="DevCloud Monitor",
     description="API de supervision et d'administration de machines Linux",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.include_router(auth.router)
+app.include_router(hosts.router)
 
 
 @app.get("/health", tags=["Système"])
