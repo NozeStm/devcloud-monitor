@@ -19,5 +19,10 @@ class Settings(BaseSettings):
     # Chiffrement AES-256 (clé de 32 octets encodée en base64)
     aes_key: str
 
+    # Collecteur périodique
+    collector_enabled: bool = True
+    collect_interval_seconds: int = 30
+    metrics_retention_hours: int = 24  # au-delà, les anciennes mesures sont supprimées
+
 
 settings = Settings()
