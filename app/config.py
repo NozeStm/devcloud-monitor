@@ -7,8 +7,14 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
 
+    # Base de données
     database_url: str
     db_echo: bool = False  # True pour afficher les requêtes SQL dans le terminal
+
+    # Authentification JWT
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
 
 settings = Settings()
