@@ -27,3 +27,14 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class PasswordChange(BaseModel):
+    """Changement de son propre mot de passe : l'ancien est exigé."""
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordReset(BaseModel):
+    """Réinitialisation par un admin : l'ancien mot de passe n'est pas nécessaire."""
+    new_password: str = Field(min_length=8, max_length=128)

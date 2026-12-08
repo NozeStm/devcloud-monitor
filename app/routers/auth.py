@@ -8,7 +8,7 @@ from sqlmodel import func, select
 from app.core.deps import AdminUser, CurrentUser, SessionDep, get_current_user_optional
 from app.core.security import DUMMY_HASH, create_access_token, hash_password, verify_password
 from app.models import User
-from app.schemas.user import Token, UserCreate, UserRead
+from app.schemas.user import PasswordChange, PasswordReset, Token, UserCreate, UserRead
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
 
@@ -88,3 +88,32 @@ def me(user: CurrentUser):
 def list_users(session: SessionDep, _admin: AdminUser):
     """Liste tous les comptes (réservé aux admins)."""
     return session.exec(select(User).order_by(User.id)).all()
+
+
+@router.put("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_my_password(data: PasswordChange, session: SessionDep, user: CurrentUser):
+    """Change le mot de passe de l'utilisateur connecté (l'ancien mot de passe est exigé)."""
+    if not verify_password(data.current_password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Mot de passe actuel incorrect",
+        )
+    if data.new_password == data.current_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le nouveau mot de passe doit être différent de l'ancien",
+        )
+    user.hashed_password = hash_password(data.new_password)
+    session.add(user)
+    session.commit()
+
+
+@router.put("/users/{user_id}/password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_user_password(user_id: int, data: PasswordReset, session: SessionDep, _admin: AdminUser):
+    """Réinitialise le mot de passe de n'importe quel compte (admin)."""
+    target = session.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable")
+    target.hashed_password = hash_password(data.new_password)
+    session.add(target)
+    session.commit()
